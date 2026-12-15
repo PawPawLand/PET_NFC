@@ -115,6 +115,49 @@
     .shake {
       animation: shake 0.5s ease-in-out 3;
     }
+    .pop-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      animation: fadeIn 0.3s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .pop-pet-photo {
+      width: 220px;
+      height: 220px;
+      border-radius: 20px;
+      object-fit: cover;
+      border: 5px solid #fff;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+    .pop-pet-photo.shake {
+      animation: shake 0.5s ease-in-out 3;
+      transform-origin: center;
+    }
+    @keyframes popUp {
+      0% {
+        transform: scale(1) translate(0, 0);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(2.5) translate(0, -150px);
+        opacity: 0;
+      }
+    }
+    .pop-up {
+      animation: popUp 0.8s ease-out forwards;
+      cursor: pointer;
+    }
     .btn {
       display: block; width: 100%; border: 0;
       border-radius: 12px; padding: 12px 14px;
@@ -340,11 +383,37 @@ firestoreId: QIUQIU
   };
 
   window.shakeHead = function () {
-    const photo = document.getElementById("petPhoto");
-    photo.classList.remove("shake");
-    // 触发重排以重新启动动画
-    void photo.offsetWidth;
-    photo.classList.add("shake");
+    // 创建全屏黑色弹出层
+    const overlay = document.createElement("div");
+    overlay.className = "pop-overlay";
+
+    // 创建弹出的头像
+    const popPhoto = document.createElement("img");
+    popPhoto.src = PET.photo;
+    popPhoto.className = "pop-pet-photo";
+    popPhoto.alt = PET.petName;
+
+    overlay.appendChild(popPhoto);
+    document.body.appendChild(overlay);
+
+    // 延迟后开始摇晃
+    setTimeout(() => {
+      popPhoto.classList.add("shake");
+    }, 100);
+
+    // 摇晃完毕后淡出关闭（3次摇晃 × 0.5秒 = 1.5秒）
+    setTimeout(() => {
+      overlay.style.opacity = "0";
+      overlay.style.transition = "opacity 0.6s ease-out";
+      setTimeout(() => {
+        overlay.remove();
+      }, 600);
+    }, 1800);
+
+    // 点击任意地方也能关闭
+    overlay.addEventListener("click", () => {
+      overlay.remove();
+    });
   };
 </script>
 </body>
