@@ -156,7 +156,7 @@
   <section class="info-row">
     <div class="info">
       <p id="petAllergy"></p>
-      <p id="petNotes"></p>
+      <p id="petPersonality"></p>
       <p id="petOwner"></p>
     </div>
     <button class="sound-btn" type="button" onclick="playSound()">♪</button>
@@ -183,37 +183,32 @@
   import { getFirestore, doc, getDoc, setDoc, updateDoc }
     from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-  // ==============================
-  // 只需要改这里 ↓
-  // ==============================
-  // ==============================
-  // 客户粘贴这个格式（没有引号）↓
-  // ==============================
+
   const petData = `
-name: 
-species: 
-gender: 
-born: 
+petName:
+breed:
+gender:
+dob:
 nfcId: PET-1464
-allergy: None
+allergies: None
 personality: Friendly
-owner: 
-phone: 6
+ownerName:
+phoneNumber: 6
 photo: 1464.jpeg
 sound: 1464.mp3
-vaccinated: true
 firestoreId: 1464
+vaccinated: true
   `;
 
-  // 自动处理成 PET 对象
+
   const PET = {};
   petData.split('\n').forEach(line => {
     const [key, ...valueParts] = line.split(':');
     const trimmedKey = key.trim();
     const trimmedValue = valueParts.join(':').trim();
-    
+
     if (trimmedKey && trimmedValue) {
-      // 自动转换 true/false
+
       if (trimmedValue === 'true') {
         PET[trimmedKey] = true;
       } else if (trimmedValue === 'false') {
@@ -223,12 +218,7 @@ firestoreId: 1464
       }
     }
   });
-  // ==============================
-  // 以下不需要改 ↑
-  // ==============================
-  // ==============================
-  // 以下不需要改 ↑
-  // ==============================
+
 
   const firebaseConfig = {
     apiKey: "AIzaSyAMtqOGU-lNGqwOyb-IThZDEYsfGxZvjGA",
@@ -242,18 +232,18 @@ firestoreId: 1464
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
-  PET.waMessage = `Hi, I found your lost Pet ${PET.name}! How can I help you?`;
+  PET.waMessage = `Hi, I found your lost Pet ${PET.petName}! How can I help you?`;
 
-  document.getElementById("petName").textContent = PET.name;
-  document.getElementById("petMeta").textContent = `${PET.gender} ${PET.species} • ${PET.born} • NFC ID: ${PET.nfcId}`;
+  document.getElementById("petName").textContent = PET.petName;
+  document.getElementById("petMeta").textContent = `${PET.gender} ${PET.breed} • ${PET.dob} • NFC ID: ${PET.nfcId}`;
   document.getElementById("petStatus").textContent = PET.vaccinated ? "Vaccinated ✓" : "Not Vaccinated";
-  document.getElementById("petAllergy").innerHTML = `<strong>Allergy:</strong> ${PET.allergy}`;
-  document.getElementById("petNotes").innerHTML = `<strong>Notes:</strong> ${PET.notes}`;
-  document.getElementById("petOwner").innerHTML = `<strong>Owner:</strong> ${PET.owner}`;
+  document.getElementById("petAllergy").innerHTML = `<strong>Allergies:</strong> ${PET.allergies}`;
+  document.getElementById("petPersonality").innerHTML = `<strong>Personality:</strong> ${PET.personality}`;
+  document.getElementById("petOwner").innerHTML = `<strong>Owner:</strong> ${PET.ownerName}`;
   document.getElementById("petPhoto").src = PET.photo;
-  document.getElementById("petPhoto").alt = PET.name;
-  document.getElementById("waButton").href = `https://wa.me/${PET.phone}?text=${encodeURIComponent(PET.waMessage)}`;
-  document.getElementById("callButton").href = `tel:+${PET.phone}`;
+  document.getElementById("petPhoto").alt = PET.petName;
+  document.getElementById("waButton").href = `https://wa.me/${PET.phoneNumber}?text=${encodeURIComponent(PET.waMessage)}`;
+  document.getElementById("callButton").href = `tel:+${PET.phoneNumber}`;
   document.getElementById("petSound").innerHTML = `<source src="${PET.sound}" type="audio/mpeg">`;
 
   const isOwner = new URLSearchParams(window.location.search).get("owner") === "true";
@@ -282,7 +272,7 @@ firestoreId: 1464
       document.getElementById("petStatus").textContent = "⚠️ Lost";
       document.getElementById("waButton").textContent = "🆘 Urgent: WhatsApp Owner Now";
       document.getElementById("callButton").textContent = "🆘 Urgent: Call Owner Now";
-      document.title = PET.name + " - LOST PET";
+      document.title = PET.petName + " - LOST PET";
     }
     if (isOwner) {
       const btn = document.getElementById("lostToggle");
