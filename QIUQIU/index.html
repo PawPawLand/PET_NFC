@@ -132,6 +132,18 @@
       from { opacity: 0; }
       to { opacity: 1; }
     }
+    @keyframes expandPhoto {
+      0% {
+        width: 72px;
+        height: 72px;
+        border-radius: 14px;
+      }
+      100% {
+        width: 220px;
+        height: 220px;
+        border-radius: 20px;
+      }
+    }
     .pop-pet-photo {
       width: 220px;
       height: 220px;
@@ -139,6 +151,7 @@
       object-fit: cover;
       border: 5px solid #fff;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      animation: expandPhoto 0.5s ease-out;
     }
     .pop-pet-photo.shake {
       animation: shake 0.5s ease-in-out 3;
@@ -383,36 +396,63 @@ firestoreId: QIUQIU
   };
 
   window.shakeHead = function () {
+    // 获取原头像位置
+    const originalPhoto = document.getElementById("petPhoto");
+    const rect = originalPhoto.getBoundingClientRect();
+
     // 创建全屏黑色弹出层
     const overlay = document.createElement("div");
     overlay.className = "pop-overlay";
 
-    // 创建弹出的头像
+    // 创建弹出的头像（从原位置开始）
     const popPhoto = document.createElement("img");
     popPhoto.src = PET.photo;
     popPhoto.className = "pop-pet-photo";
     popPhoto.alt = PET.petName;
 
-    overlay.appendChild(popPhoto);
-    document.body.appendChild(overlay);
+    // 临时定位在原位置
+    popPhoto.style.position = "fixed";
+    popPhoto.style.left = rect.left + "px";
+    popPhoto.style.top = rect.top + "px";
+    popPhoto.style.width = "72px";
+    popPhoto.style.height = "72px";
+    popPhoto.style.borderRadius = "14px";
+    popPhoto.style.zIndex = "10000";
+    popPhoto.style.border = "1px solid var(--line)";
 
-    // 延迟后开始摇晃
+    document.body.appendChild(overlay);
+    document.body.appendChild(popPhoto);
+
+    // 触发展开动画
+    setTimeout(() => {
+      popPhoto.style.position = "fixed";
+      popPhoto.style.left = "50%";
+      popPhoto.style.top = "50%";
+      popPhoto.style.transform = "translate(-50%, -50%)";
+      popPhoto.style.animation = "expandPhoto 0.5s ease-out forwards";
+    }, 50);
+
+    // 展开后开始摇晃
     setTimeout(() => {
       popPhoto.classList.add("shake");
-    }, 100);
+    }, 550);
 
-    // 摇晃完毕后淡出关闭（3次摇晃 × 0.5秒 = 1.5秒）
+    // 摇晃完毕后淡出关闭
     setTimeout(() => {
       overlay.style.opacity = "0";
       overlay.style.transition = "opacity 0.6s ease-out";
+      popPhoto.style.opacity = "0";
+      popPhoto.style.transition = "opacity 0.6s ease-out";
       setTimeout(() => {
         overlay.remove();
+        popPhoto.remove();
       }, 600);
-    }, 1800);
+    }, 2300);
 
     // 点击任意地方也能关闭
     overlay.addEventListener("click", () => {
       overlay.remove();
+      popPhoto.remove();
     });
   };
 </script>
