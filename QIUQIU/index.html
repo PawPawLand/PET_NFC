@@ -107,6 +107,14 @@
       transition: transform 0.15s ease;
     }
     .sound-btn:active { transform: translateY(1px); }
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-8deg); }
+      75% { transform: rotate(8deg); }
+    }
+    .shake {
+      animation: shake 0.5s ease-in-out 3;
+    }
     .btn {
       display: block; width: 100%; border: 0;
       border-radius: 12px; padding: 12px 14px;
@@ -138,13 +146,15 @@
 <body>
 
 <div id="logoBanner">
-  <img src="https://raw.githubusercontent.com/PawPawLand/PET_NFC/main/PAW%20PAW%20LAND_SEC%20LOGO.png" alt="Paw Paw Land">
+  <a href="https://www.instagram.com/paw_paw_land?stkn=MThibHJ3bm80MzdrYg==" target="_blank" rel="noopener noreferrer">
+    <img src="https://raw.githubusercontent.com/PawPawLand/PET_NFC/main/PAW%20PAW%20LAND_SEC%20LOGO.png" alt="Paw Paw Land">
+  </a>
 </div>
 
 <main class="card">
   <p class="lost-banner">🆘 Lost Pet! Please contact owner immediately.</p>
   <section class="header">
-    <img class="pet-photo" id="petPhoto" src="" alt="">
+    <img class="pet-photo" id="petPhoto" src="" alt="" ondblclick="shakeHead()">
     <div>
       <h1 id="petName"></h1>
       <p class="meta" id="petMeta"></p>
@@ -154,7 +164,7 @@
   <section class="info-row">
     <div class="info">
       <p id="petAllergy"></p>
-      <p id="petNotes"></p>
+      <p id="petPersonality"></p>
       <p id="petOwner"></p>
     </div>
     <button class="sound-btn" type="button" onclick="playSound()">♪</button>
@@ -184,21 +194,46 @@
   // ==============================
   // 只需要改这里 ↓
   // ==============================
-  const PET = {
-    name: "球球",
-    species: "strong Cat",
-    gender: "Male",
-    born: "2025/3/11",
-    nfcId: "PET-1002",
-    allergy: "None",
-    notes: "Friendly, indoor cat.",
-    owner: "Cherry Xin",
-    phone: "60148271319",
-    photo: "QIUQIU.jpeg",
-    sound: "QIUQIU.mp3",
-    vaccinated: true,
-    firestoreId: "QIUQIU",
-  };
+  // ==============================
+  // 客户粘贴这个格式（没有引号）↓
+  // ==============================
+  const petData = `
+petName:Mr Ball 球球
+breed:Strong Cat
+gender:Male
+dob:01/03/2026
+nfcId: PET-1002
+allergies: None
+personality: Friendly
+ownerName: Charles 
+phoneNumber: 60197543827
+photo: QIUQIU.jpeg
+sound: QIUQIU.mp3
+vaccinated: true
+firestoreId: QIUQIU
+  `;
+
+  // 自动处理成 PET 对象
+  const PET = {};
+  petData.split('\n').forEach(line => {
+    const [key, ...valueParts] = line.split(':');
+    const trimmedKey = key.trim();
+    const trimmedValue = valueParts.join(':').trim();
+
+    if (trimmedKey && trimmedValue) {
+      // 自动转换 true/false
+      if (trimmedValue === 'true') {
+        PET[trimmedKey] = true;
+      } else if (trimmedValue === 'false') {
+        PET[trimmedKey] = false;
+      } else {
+        PET[trimmedKey] = trimmedValue;
+      }
+    }
+  });
+  // ==============================
+  // 以下不需要改 ↑
+  // ==============================
   // ==============================
   // 以下不需要改 ↑
   // ==============================
@@ -215,18 +250,18 @@
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
-  PET.waMessage = `Hi, I found your lost Pet ${PET.name}! How can I help you?`;
+  PET.waMessage = `Hi, I found your lost Pet ${PET.petName}! How can I help you?`;
 
-  document.getElementById("petName").textContent = PET.name;
-  document.getElementById("petMeta").textContent = `${PET.gender} ${PET.species} • ${PET.born} • NFC ID: ${PET.nfcId}`;
+  document.getElementById("petName").textContent = PET.petName;
+  document.getElementById("petMeta").textContent = `${PET.gender} ${PET.breed} • ${PET.dob} • NFC ID: ${PET.nfcId}`;
   document.getElementById("petStatus").textContent = PET.vaccinated ? "Vaccinated ✓" : "Not Vaccinated";
-  document.getElementById("petAllergy").innerHTML = `<strong>Allergy:</strong> ${PET.allergy}`;
-  document.getElementById("petNotes").innerHTML = `<strong>Notes:</strong> ${PET.notes}`;
-  document.getElementById("petOwner").innerHTML = `<strong>Owner:</strong> ${PET.owner}`;
+  document.getElementById("petAllergy").innerHTML = `<strong>Allergies:</strong> ${PET.allergies}`;
+  document.getElementById("petPersonality").innerHTML = `<strong>Personality:</strong> ${PET.personality}`;
+  document.getElementById("petOwner").innerHTML = `<strong>Owner:</strong> ${PET.ownerName}`;
   document.getElementById("petPhoto").src = PET.photo;
-  document.getElementById("petPhoto").alt = PET.name;
-  document.getElementById("waButton").href = `https://wa.me/${PET.phone}?text=${encodeURIComponent(PET.waMessage)}`;
-  document.getElementById("callButton").href = `tel:+${PET.phone}`;
+  document.getElementById("petPhoto").alt = PET.petName;
+  document.getElementById("waButton").href = `https://wa.me/${PET.phoneNumber}?text=${encodeURIComponent(PET.waMessage)}`;
+  document.getElementById("callButton").href = `tel:+${PET.phoneNumber}`;
   document.getElementById("petSound").innerHTML = `<source src="${PET.sound}" type="audio/mpeg">`;
 
   const isOwner = new URLSearchParams(window.location.search).get("owner") === "true";
@@ -255,7 +290,7 @@
       document.getElementById("petStatus").textContent = "⚠️ Lost";
       document.getElementById("waButton").textContent = "🆘 Urgent: WhatsApp Owner Now";
       document.getElementById("callButton").textContent = "🆘 Urgent: Call Owner Now";
-      document.title = PET.name + " - LOST PET";
+      document.title = PET.petName + " - LOST PET";
     }
     if (isOwner) {
       const btn = document.getElementById("lostToggle");
@@ -302,6 +337,14 @@
     const s = document.getElementById("petSound");
     s.currentTime = 0;
     s.play().catch(() => alert("Tap again to play sound"));
+  };
+
+  window.shakeHead = function () {
+    const photo = document.getElementById("petPhoto");
+    photo.classList.remove("shake");
+    // 触发重排以重新启动动画
+    void photo.offsetWidth;
+    photo.classList.add("shake");
   };
 </script>
 </body>
