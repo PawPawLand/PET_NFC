@@ -297,23 +297,38 @@
   // 客户粘贴这个格式（没有引号）↓
   // ==============================
   const petData = `
-  Pet Name:King Kong
-Breed: Westie
-Gender: Male
-Date of Birth (DOB):  3/4/2026
-Allergies:
-Personality: Cheerful
-Owner’s Name: Hermen
-Phone Number:0125835135
+Pet Name:
+Breed:
+Gender:
+Date of Birth (DOB):
+Allergies: None
+Personality: Friendly
+Owner's Name:
+Phone Number:
 nfcId: PET-1466
 photo: 1466.jpeg
 sound: 1466.mp3
 firestoreId: 1466
-vaccinated: true
-
+Vaccinated: true
   `;
 
-  // 自动处理成 PET 对象
+  // 自动处理成 PET 对象（字段名映射）
+  const fieldMapping = {
+    "Pet Name": "petName",
+    "Breed": "breed",
+    "Gender": "gender",
+    "Date of Birth (DOB)": "dob",
+    "Allergies": "allergies",
+    "Personality": "personality",
+    "Owner's Name": "ownerName",
+    "Phone Number": "phoneNumber",
+    "nfcId": "nfcId",
+    "photo": "photo",
+    "sound": "sound",
+    "firestoreId": "firestoreId",
+    "Vaccinated": "vaccinated"
+  };
+
   const PET = {};
   petData.split('\n').forEach(line => {
     const [key, ...valueParts] = line.split(':');
@@ -321,13 +336,16 @@ vaccinated: true
     const trimmedValue = valueParts.join(':').trim();
 
     if (trimmedKey && trimmedValue) {
+      // 获取映射后的字段名
+      const mappedKey = fieldMapping[trimmedKey] || trimmedKey;
+
       // 自动转换 true/false
       if (trimmedValue === 'true') {
-        PET[trimmedKey] = true;
+        PET[mappedKey] = true;
       } else if (trimmedValue === 'false') {
-        PET[trimmedKey] = false;
+        PET[mappedKey] = false;
       } else {
-        PET[trimmedKey] = trimmedValue;
+        PET[mappedKey] = trimmedValue;
       }
     }
   });
